@@ -9,7 +9,7 @@ const $app = document.getElementById("app");
 let token = localStorage.getItem("tb_token");
 let state = null, chars = {}, lastVersion = -1, receivedAt = 0;
 let revealed = false, hideTimer = null, hideAt = 0;
-let picks = [], tapSeq = [], tapKey = "", tapError = "";
+let picks = [], guess = "", tapSeq = [], tapKey = "", tapError = "";
 let draft = "", error = "", sentNote = false, handError = "";
 let seen = Number(localStorage.getItem("tb_seen") || 0);
 let lastBuzz = localStorage.getItem("tb_buzz");
@@ -121,6 +121,12 @@ async function sendMessage() {
   } catch (e) { error = e.message; render(); }
 }
 
+function setGuess(id) {
+  guess = id;
+  armHide();
+  render();
+}
+
 function togglePick(pid, count) {
   if (picks.includes(pid)) picks = picks.filter(p => p !== pid);
   else if (picks.length < count) picks = [...picks, pid];
@@ -131,8 +137,8 @@ function togglePick(pid, count) {
 async function confirmPick() {
   try {
     if (state.me.role?.id === "butler" && picks.length === 1) localStorage.setItem("tb_master", picks[0]);
-    await api("/api/choose", {token, choices: picks});
-    picks = []; lastVersion = -1;
+    await api("/api/choose", {token, choices: picks, guess: guess || null});
+    picks = []; guess = ""; lastVersion = -1;
     poll();
   } catch (e) { error = e.message; render(); }
 }
@@ -194,9 +200,14 @@ function character(me) {
 }
 
 function chooseCard(card) {
+  const picked = picks.length === card.count || (card.variable && picks.length <= card.count);
+  const guessBox = card.guess ? `<select class="guess" aria-label="Their character" onchange="setGuess(this.value)">
+      <option value="" ${guess ? "" : "selected"} disabled>Guess their character</option>
+      ${Object.entries(chars).map(([id, c]) => `<option value="${id}" ${id === guess ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : "";
   return `<div class="card prompt"><span class="when">The Storyteller asks</span><p>${esc(card.text)}</p>
     <div class="picks">${card.options.map(o => `<button class="pick ${o.dead ? "dead" : ""}" aria-pressed="${picks.includes(o.pid)}" onclick="togglePick('${o.pid}', ${card.count})">${esc(o.name)}</button>`).join("")}</div>
-    <button class="btn" ${picks.length === card.count || (card.variable && picks.length <= card.count) ? "" : "disabled"} onclick="confirmPick()">Confirm choice</button></div>`;
+    ${guessBox}
+    <button class="btn" ${picked && (!card.guess || guess) ? "" : "disabled"} onclick="confirmPick()">Confirm choice</button></div>`;
 }
 
 function tapCard(card) {
@@ -213,7 +224,7 @@ function tapCard(card) {
 }
 
 function thread(me) {
-  const items = threadModel(me, state).map(x => {
+  const items = threadModel(me, state, chars).map(x => {
     if (x.kind === "header") return `<p class="when">${esc(x.text)}</p>`;
     if (x.kind === "st") return `<div class="bub st">${SEAL}${esc(x.text)}</div>`;
     if (x.kind === "me") return `<div class="bub me">${esc(x.text)}</div>${x.state ? `<p class="state">${x.state}</p>` : ""}`;
@@ -356,7 +367,7 @@ function setDraft(v) {
   armHide();
 }
 
-Object.assign(window, {join, flip, show, sendMessage, togglePick, confirmPick, tapIcon, toggleHand, setDraft, sound});
+Object.assign(window, {join, flip, show, sendMessage, togglePick, setGuess, confirmPick, tapIcon, toggleHand, setDraft, sound});
 document.addEventListener("pointerdown", () => sound.unlock(), {once: true});
 document.addEventListener("keydown", e => {
   if (e.key !== " " || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(document.activeElement?.tagName)) return;

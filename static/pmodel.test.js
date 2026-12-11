@@ -26,13 +26,15 @@ test("thread groups by label and keeps the open prompt last", () => {
   assert.deepEqual(t.map(x => x.kind), ["header", "st", "st", "header", "me", "st", "card"]);
   assert.equal(t[0].text, "Night 1");
   assert.equal(t[3].text, "Day 1");
-  assert.deepEqual(t[6].card, {type: "choose", text: "Pick two", count: 2, variable: false, allowSelf: true,
+  assert.deepEqual(t[6].card, {type: "choose", text: "Pick two", count: 2, variable: false, allowSelf: true, guess: false,
     options: [{pid: "p1", name: "Asha", dead: false}, {pid: "p2", name: "Ben", dead: false}, {pid: "p3", name: "Chen", dead: false}, {pid: "p6", name: "Finn", dead: true}, {pid: "p8", name: "Hari", dead: false}]});
 });
 
 test("thread turns an answered choose prompt into an outgoing bubble and a done tap into a card", () => {
   const me = {pid: "p3", thread: [], prompt: {kind: "choose", text: "Pick", count: 1, allow_self: false, answer: ["p2"], step: 0}};
   assert.deepEqual(thread(me, seatsV).map(x => [x.kind, x.text]), [["me", "You chose Ben."]]);
+  const gambler = {pid: "p3", thread: [], prompt: {kind: "choose", text: "Pick", count: 1, allow_self: false, answer: ["p2"], guess: true, guessed: "empath", step: 0}};
+  assert.equal(thread(gambler, seatsV, CHARS)[0].text, "You chose Ben and guessed the Empath.");
   const tap = {pid: "p3", thread: [], prompt: {kind: "tap", text: "Tap these", target: ["imp", "chef", "monk"], options: ["imp", "chef", "monk", "spy", "mayor", "saint"], answer: ["imp", "chef", "monk"], step: null}};
   assert.deepEqual(thread(tap, seatsV)[0], {kind: "card", card: {type: "done", text: "Done. Keep your phone close until dawn."}});
 });

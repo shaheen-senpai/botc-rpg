@@ -33,7 +33,8 @@ class Player:
     conversation between this player and the Storyteller, oldest first.
     prompt schema, one of (or None):
         real choice: {"kind": "choose", "text": str, "count": int, "allow_self": bool,
-                      "answer": list[str] | None, "step": int (index into Game.steps)}
+                      "answer": list[str] | None, "step": int (index into Game.steps),
+                      "guess": bool (also name a character: the Gambler), "guessed": str | None}
         tap task:    {"kind": "tap", "text": str, "target": list[str] (3 character ids, in order),
                       "options": list[str] (6 character ids incl. the targets), "answer": list[str] | None,
                       "step": None}
@@ -587,7 +588,7 @@ class Game:
             steps.append({"key": key, "kind": night["kind"], "pids": pids, "choose": choose,
                           "variable": bool(night.get("variable")), "question": night.get("question", ""),
                           "allow_self": night.get("allow_self", True), "prompt": night.get("prompt", ""),
-                          "choices": [], "answer": None, "suggestion": None, "sent": None, "done": False,
+                          "choices": [], "answer": None, "guessed": None, "suggestion": None, "sent": None, "done": False,
                           # resolved: applied or sent at least once (a done step without it was skipped)
                           "resolved": False,
                           # wakes: the player wakes to use their ability (what the Chambermaid counts); meetings and
@@ -625,8 +626,9 @@ class Game:
         if not s["choose"]:
             raise GameError("This step has no choice to make")
         self.get(s["pids"][0]).prompt = {"kind": "choose", "text": s["prompt"], "count": s["choose"],
-                                         "variable": s["variable"], "allow_self": s["allow_self"], "answer": None, "step": step}
-        s["answer"] = None
+                                         "variable": s["variable"], "allow_self": s["allow_self"], "answer": None, "step": step,
+                                         "guess": bool((self._night_spec(s["key"]) or {}).get("guess")), "guessed": None}
+        s["answer"] = s["guessed"] = None
 
     def resolve(self, step: int, choices: list[str], **options) -> None:
         """Apply a step's effect (via the script) and compute the truthful info suggestion.
@@ -699,8 +701,8 @@ class Game:
             self._say(p, text.strip())
             self._log(f"To {p.name}: {text.strip()}")
 
-    def choose(self, token: str, choices: list[str]) -> None:
-        """Player answers their current prompt with a list of pids."""
+    def choose(self, token: str, choices: list[str], guess: str | None = None) -> None:
+        """Player answers their current prompt with a list of pids (and a character, if the prompt asks a guess)."""
         p = self.by_token(token)
         if not p.prompt or p.prompt["kind"] != "choose":
             raise GameError("Nothing to choose right now")
@@ -712,9 +714,11 @@ class Game:
             self.get(c)
         if not p.prompt["allow_self"] and p.pid in choices:
             raise GameError("You cannot choose yourself")
-        p.prompt["answer"] = choices
+        if p.prompt.get("guess") and guess not in self.C:
+            raise GameError("Guess their character too")
+        p.prompt["answer"], p.prompt["guessed"] = choices, guess if p.prompt.get("guess") else None
         if p.prompt["step"] is not None:
-            self.steps[p.prompt["step"]]["answer"] = choices
+            self.steps[p.prompt["step"]].update(answer=choices, guessed=p.prompt["guessed"])
         self.phone_inputs += 1
 
     def tap(self, token: str, sequence: list[str]) -> None:

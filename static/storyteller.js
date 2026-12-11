@@ -456,7 +456,7 @@ function setup() {
 function extraInput(i, x, s) {
   const id = `x-${i}-${x.id}`;
   if (x.kind === "player") return `<label class="field"><span>${esc(x.label)}</span><select id="${id}">${playerOpts(() => true, "", x.blank)}</select></label>`;
-  if (x.kind === "character") return `<label class="field"><span>${esc(x.label)}</span><select id="${id}">${x.blank ? `<option value="">${esc(x.blank)}</option>` : ""}${charOpts("")}</select></label>`;
+  if (x.kind === "character") return `<label class="field"><span>${esc(x.label)}</span><select id="${id}">${x.blank ? `<option value="">${esc(x.blank)}</option>` : ""}${charOpts(x.value ?? "")}</select></label>`;
   return "";   // yesno renders as two primary buttons
 }
 

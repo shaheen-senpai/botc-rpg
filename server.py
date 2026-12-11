@@ -78,9 +78,10 @@ class TapBody(BaseModel):
 
 
 class ChooseBody(BaseModel):
-    """POST /api/choose payload: the player's secret token and chosen pids."""
+    """POST /api/choose payload: the player's secret token, chosen pids and, for the Gambler, a character id."""
     token: str
     choices: list[str]
+    guess: str | None = None
 
 
 class HandBody(BaseModel):
@@ -176,7 +177,7 @@ def create_app(game: Game, st_key: str, join_url: str) -> FastAPI:
     @app.post("/api/choose")
     def choose(body: ChooseBody) -> dict:
         with lock:
-            game.choose(body.token, body.choices)
+            game.choose(body.token, body.choices, body.guess)
             game.version += 1
             return {}
 

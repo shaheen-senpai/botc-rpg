@@ -148,7 +148,8 @@ export function nightCards(v, C, openStep) {
     else if (s.kind === "storyteller") pill = {text: "Your call", cls: ""};
     else pill = {text: "Everyone awake", cls: ""};
     const controls = {kind: s.kind, selects: s.choose, variable: !!s.variable, values: s.answer ?? s.choices,
-      askAgain: s.kind === "choose" && !!(s.asked || s.answer), allowSelf: s.allow_self, extras: EXTRAS[s.key] ?? [],
+      askAgain: s.kind === "choose" && !!(s.asked || s.answer), allowSelf: s.allow_self,
+      extras: (EXTRAS[s.key] ?? []).map(x => x.id === "guess" ? {...x, value: s.guessed ?? ""} : x),
       text: s.suggestion, impaired: !!s.impaired, question: s.question || "",
       primary: s.kind === "storyteller" || (s.kind === "choose" && s.suggestion === null) ? "Apply"
         : s.suggestion === null ? "Work out their info" : "Hold for dawn"};

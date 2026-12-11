@@ -198,6 +198,18 @@ def test_gambler_wrong_guess_dies():
     assert not p(g, "Chen").alive
 
 
+def test_gambler_phone_names_a_character_too():
+    g = make(["po", "assassin", "gambler", "sailor", "gossip", "tinker", "fool"])
+    to_night(g)
+    i = step(g, "gambler")
+    g.ask(i)
+    assert p(g, "Chen").prompt["guess"] is True
+    with pytest.raises(GameError, match="character too"):
+        g.choose(p(g, "Chen").token, [p(g, "Dev").pid])
+    g.choose(p(g, "Chen").token, [p(g, "Dev").pid], "sailor")
+    assert g.steps[i]["answer"] == [p(g, "Dev").pid] and g.steps[i]["guessed"] == "sailor"
+
+
 def test_courtier_drunk_counts_down():
     g = make(["po", "assassin", "courtier", "sailor", "gossip", "tinker", "fool"])
     g.resolve(step(g, "courtier"), [], character="sailor")

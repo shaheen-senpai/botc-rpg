@@ -92,6 +92,7 @@
   .pick { border: 1px solid var(--ink-soft); background: transparent; border-radius: 999px; padding: 0.35em 0.9em; cursor: pointer; font-family: var(--display); font-size: var(--t-md); color: var(--ink); }
   .pick[aria-pressed="true"] { background: var(--ink); color: var(--parchment); border-color: var(--ink); }
   .pick.dead { opacity: 0.6; }
+  .guess { display: block; width: 100%; min-height: 44px; margin: 0 0 0.6rem; padding: 0.4em 0.9em; border: 1px solid var(--ink-soft); border-radius: 999px; background: #fff8e6; color: var(--ink); }
   .miss { margin: 0.4rem 0 0; color: var(--oxblood); font-weight: 700; }
   .seq { list-style: none; display: flex; justify-content: center; gap: 0.7rem; margin: 0.6rem 0; padding: 0; counter-reset: n; }
   .seq li { counter-increment: n; position: relative; width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: var(--parchment-dim); }

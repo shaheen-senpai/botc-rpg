@@ -41,7 +41,7 @@ export function abilityLine(me, chars) {
 }
 
 // the conversation, oldest first: headers per phase, bubbles, the open prompt as a card at the end
-export function thread(me, v) {
+export function thread(me, v, C = {}) {
   const out = [];
   let label = null;
   for (const m of me.thread) {
@@ -52,8 +52,9 @@ export function thread(me, v) {
   if (lastMine) lastMine.state = lastMine.seen ? "Seen" : "Sent";
   const p = me.prompt;
   if (p && p.kind === "choose") {
-    if (p.answer) out.push({kind: "me", text: `You chose ${p.answer.length ? p.answer.map(pid => v.seats.find(s => s.pid === pid)?.name ?? pid).join(" and ") : "nobody"}.`});
-    else out.push({kind: "card", card: {type: "choose", text: p.text, count: p.count, variable: !!p.variable, allowSelf: !!p.allow_self,
+    if (p.answer) out.push({kind: "me", text: `You chose ${p.answer.length ? p.answer.map(pid => v.seats.find(s => s.pid === pid)?.name ?? pid).join(" and ") : "nobody"}`
+      + (p.guessed ? ` and guessed the ${C[p.guessed]?.name ?? p.guessed}.` : ".")});
+    else out.push({kind: "card", card: {type: "choose", text: p.text, count: p.count, variable: !!p.variable, allowSelf: !!p.allow_self, guess: !!p.guess,
       options: v.seats.filter(s => p.allow_self || s.pid !== me.pid).map(s => ({pid: s.pid, name: s.name, dead: !s.alive}))}});
   } else if (p && p.kind === "tap") {
     if (p.answer) out.push({kind: "card", card: {type: "done", text: "Done. Keep your phone close until dawn."}});
