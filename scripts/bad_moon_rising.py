@@ -501,7 +501,7 @@ def on_death(game: Game, p: Player, cause: str) -> None:
     if CHARACTERS[p.character]["type"] == DEMON and cause == "executed" and not game._alive_demon() \
             and any(game._working(q, "mastermind") for q in game.players):
         S["extra_day"] = game.day + 1
-        game._announce("The game goes on for one more day.")
+        game._log("The Mastermind keeps the game going one more day")   # Storyteller only: telling the table gives the Mastermind away
 
 
 def on_execution(game: Game, p: Player) -> None:

@@ -440,13 +440,14 @@ def test_moonchild_chooses_once():
         g.day_ability(p(g, "Chen").pid, {"target": p(g, "Finn").pid})
 
 
-def test_mastermind_extra_day_is_in_the_views():
+def test_mastermind_extra_day_is_storyteller_only():
     g = make(["po", "mastermind", "sailor", "gossip", "gambler", "tinker", "fool"])
     g.start_day()
-    assert g.public_view()["extra_day"] is None
+    assert g.storyteller_view()["extra_day"] is None
     execute(g, "Chen", "Asha")
+    assert not any("one more day" in a for a in g.announcements)
     g.start_day()
-    assert g.public_view()["extra_day"] == 2 and g.storyteller_view()["extra_day"] == 2
+    assert "extra_day" not in g.public_view() and g.storyteller_view()["extra_day"] == 2
 
 
 
