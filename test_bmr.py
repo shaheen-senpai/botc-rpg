@@ -457,7 +457,7 @@ def test_mastermind_extra_day_is_storyteller_only():
     g.start_day()
     assert g.storyteller_view()["extra_day"] is None
     execute(g, "Chen", "Asha")
-    assert not any("one more day" in a for a in g.announcements)
+    assert not any("one more day" in line for line in g.announcements + g.log)
     g.start_day()
     assert "extra_day" not in g.public_view() and g.storyteller_view()["extra_day"] == 2
 

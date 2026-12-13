@@ -500,8 +500,7 @@ def on_death(game: Game, p: Player, cause: str) -> None:
             game._die(gran, "grandmother")
     if CHARACTERS[p.character]["type"] == DEMON and cause == "executed" and not game._alive_demon() \
             and any(game._working(q, "mastermind") for q in game.players):
-        S["extra_day"] = game.day + 1
-        game._log("The Mastermind keeps the game going one more day")   # Storyteller only: telling the table gives the Mastermind away
+        S["extra_day"] = game.day + 1   # said nowhere: the table only sees the execution (the Dusk card tells the Storyteller)
 
 
 def on_execution(game: Game, p: Player) -> None:
