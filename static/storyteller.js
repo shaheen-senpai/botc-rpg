@@ -505,6 +505,7 @@ function stepCard(c) {
       ? `<button class="btn small primary" onclick="act('resolve', {step:${i}, choices:[]})">${esc(k.primary)}</button>`
       : `<button class="btn small primary" onclick="ui.open(null, false); act('send', {step:${i}, text: val('t-${i}')}, 't-${i}:')">${esc(k.primary)}</button>`;
   }
+  if (k.waitsFor) primary = `<span class="note inline">${esc(k.waitsFor)} goes first in the night order: resolve or skip that step.</span>`;
   body += `<div class="line">${primary}<button class="btn quiet small" style="margin-left:auto" onclick="ui.open(null, false); act('finish_step', {step:${i}, done:true})">Skip</button></div>`;
   return `<li class="step open">${num}${head}${body}</li>`;
 }

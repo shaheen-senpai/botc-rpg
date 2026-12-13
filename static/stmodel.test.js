@@ -94,6 +94,9 @@ test("nightCards opens the first undone applying step and collapses done ones", 
 test("nightCards keeps the open card's draft", () => {
   const v = nightView([stepOf("sailor", "p1"), stepOf("po", "p3")]);
   assert.deepEqual(nightCards(v, NC, 1).cards.map(c => c.state), ["upcoming", "open"]);
+  assert.equal(nightCards(v, NC, 1).cards[1].controls.waitsFor, "Sailor");   // opened early: night order still holds it
+  v.steps[0].resolved = true;
+  assert.equal(nightCards(v, NC, 1).cards[1].controls.waitsFor, null);
   assert.deepEqual(nightCards(v, NC, null).cards.map(c => c.state), ["open", "upcoming"]);
 });
 

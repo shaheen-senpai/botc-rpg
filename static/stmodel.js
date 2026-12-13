@@ -151,6 +151,8 @@ export function nightCards(v, C, openStep) {
       askAgain: s.kind === "choose" && !!(s.asked || s.answer), allowSelf: s.allow_self,
       extras: (EXTRAS[s.key] ?? []).map(x => x.id === "guess" ? {...x, value: s.guessed ?? ""} : x),
       text: s.suggestion, impaired: !!s.impaired, question: s.question || "",
+      // night order: an earlier step still to go (the Pukka's poison must land before the Professor acts)
+      waitsFor: s.resolved ? null : (() => { const e = steps.slice(0, i).find(e => e.applies && !e.done && !e.resolved); return e ? stepTitle(e, C) : null; })(),
       primary: s.kind === "storyteller" || (s.kind === "choose" && s.suggestion === null) ? "Apply"
         : s.suggestion === null ? "Work out their info" : "Hold for dawn"};
     cards.push({i, key: s.key, title, who, state, pill, hint: s.hint || "", result, controls});
