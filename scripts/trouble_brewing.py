@@ -239,13 +239,20 @@ def _promote(game: Game, heir: Player, why: str) -> None:
 
 # --- information ---
 
-def one_of_two(game: Game, actor: Player, wanted_type: str) -> str:
-    """Washerwoman / Librarian / Investigator: a random holder of the type plus a random decoy."""
+def one_of_two(game: Game, actor: Player, wanted_type: str, key: str) -> str:
+    """Washerwoman / Librarian / Investigator: a random holder of the type plus a random decoy, marked on the
+    grimoire like the real tokens ("Washerwoman: Townsfolk" on the one, "Washerwoman: wrong" on the other)."""
+    role = cname(key)
+    _clear(game, f"{role}: {wanted_type}")   # worked out again: the tokens move
+    _clear(game, f"{role}: wrong")
     hits = [p for p in game.players if p is not actor and CHARACTERS[p.character]["type"] == wanted_type]
     if not hits:
         return f"There are no {wanted_type.title()}s in play."
     hit = game.rng.choice(hits)
     decoy = game.rng.choice([p for p in game.players if p not in (actor, hit)])
+    # ponytail: tokens follow the suggested pair; if the Storyteller edits the text (a Drunk's false info), move them by hand
+    game.mark(hit, f"{role}: {wanted_type}")
+    game.mark(decoy, f"{role}: wrong")
     pair = [hit, decoy]
     game.rng.shuffle(pair)
     return f"One of {pair[0].name} and {pair[1].name} is the {cname(hit.character)}."
@@ -282,8 +289,10 @@ def grimoire_text(game: Game) -> str:
             marks.append(f"thinks {cname(p.believed)}")
         if not p.alive:
             marks.append("dead")
+        if p.used:
+            marks.append("no ability")   # the Virgin's or Slayer's ability, spent
         marks += [r["text"] for r in p.reminders]
-        if game.red_herring == p.pid:
+        if game.red_herring == p.pid and any(q.believed == "fortune_teller" for q in game.players):
             marks.append("Fortune Teller red herring")
         suffix = f" ({', '.join(marks)})" if marks else ""
         lines.append(f"{seat}. {p.name}: {cname(p.character)}{suffix}")
@@ -293,11 +302,11 @@ def grimoire_text(game: Game) -> str:
 def suggest(game: Game, key: str, actor: Player | None, targets: list[Player]) -> str | None:
     """Truthful info text for a night step, or None for steps that only change state."""
     if key == "washerwoman":
-        return one_of_two(game, actor, TOWNSFOLK)
+        return one_of_two(game, actor, TOWNSFOLK, key)
     if key == "librarian":
-        return one_of_two(game, actor, OUTSIDER)
+        return one_of_two(game, actor, OUTSIDER, key)
     if key == "investigator":
-        return one_of_two(game, actor, MINION)
+        return one_of_two(game, actor, MINION, key)
     if key == "chef":
         return f"There are {evil_pairs(game)} pairs of evil players sitting next to each other."
     if key == "empath":

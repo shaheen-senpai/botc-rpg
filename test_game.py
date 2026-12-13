@@ -51,6 +51,22 @@ def step(g: Game, key: str) -> int:
 NINE = ["imp", "scarlet_woman", "monk", "soldier", "empath", "virgin", "slayer", "saint", "mayor"]
 
 
+def test_spy_sees_the_info_tokens_and_spent_abilities():
+    g = make(["imp", "spy", "washerwoman", "virgin", "chef", "saint", "monk"])
+    ww = step(g, "washerwoman")
+    g.resolve(ww, [])
+    g.resolve(ww, [])   # worked out again: the tokens move, never double up
+    marked = {x.name: [r["text"] for r in x.reminders] for x in g.players if x.reminders}
+    assert sorted(t for ts in marked.values() for t in ts) == ["Washerwoman: townsfolk", "Washerwoman: wrong"]
+    hit = next(x for x in g.players if g.has(x, "Washerwoman: townsfolk"))
+    assert CHARACTERS[hit.character]["type"] == "townsfolk" and hit.name in g.steps[ww]["suggestion"]
+    g.start_day()
+    g.nominate(p(g, "Chen").pid, p(g, "Dev").pid)   # the Virgin's ability goes
+    text = info.grimoire_text(g)
+    assert "Dev: Virgin (no ability" in text and f"{hit.name}: {info.cname(hit.character)} (" in text
+    assert "red herring" not in text   # no Fortune Teller in play: no red herring token
+
+
 def test_first_night_order_and_evil_info():
     g = make(NINE)
     assert [s["key"] for s in g.steps] == ["minion_info", "demon_info", "empath"]
