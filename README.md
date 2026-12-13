@@ -34,7 +34,7 @@ Votes run on the server's clock, so every screen sees the same hand.
    with the night check on, everyone else gets a tap challenge so real choices do not stand out. The ledger
    lists tonight's steps in order with one card open at a time: *Apply* a pick (or pick for a player who has
    no phone), *Work out their info* (the truthful answer is filled in; edit it if they are drunk or poisoned),
-   *Hold for dawn*, *Skip*. Enter applies the open card, the arrow keys move, S skips. Steps that do not happen
+   *Hold for dawn*, *Skip*. Enter applies the open card, the arrow keys move, S skips. A opens the Almanac (every character, with your notes) at any time. Steps that do not happen
    tonight are listed apart. The phones strip shows who is still tapping; *Stop waiting* releases the second
    buzz and dawn. The dawn card lists every death with its cause, asks about the ones the rules leave to you
    (the Pacifist), then *Deliver everything* buzzes every phone with its slip.

@@ -12,7 +12,7 @@ let lastHandIdx = null;       // last hand index the dial drew, for the tick sou
 let selected = null;          // pid whose drawer is open
 let openStep = null;          // night ledger card the Storyteller opened by hand
 let mode = "none";            // "none" | "nominator" | "nominee": clicking tokens picks a nomination
-let view = "ledger";          // "ledger" | "drawer" | "messages"
+let view = "ledger";          // "ledger" | "drawer" | "messages" | "almanac"
 let pendingNominator = null;
 let logOpen = false, toolsOpen = false;
 const dirty = {};             // element id -> value typed but not yet submitted
@@ -108,6 +108,7 @@ function topbar() {
     <span class="dim">${S.players.length ? `${alive()} of ${S.players.length} alive` : ""}${S.phase === "day" ? ` · ${S.threshold} votes to execute` : ""}</span>
     ${phones}
     <span class="spacer"></span>${unread}
+    <button class="btn quiet small" onclick="showAlmanac()" title="A" aria-pressed="${view === "almanac"}">Almanac</button>
     ${u ? `<span class="undo"><button class="btn quiet small" onclick="act('undo')" title="Ctrl or Cmd + Z">Undo: ${esc(u.label)}</button>${cost ? `<span class="cost">${esc(cost[0].toUpperCase() + cost.slice(1))}.</span>` : ""}</span>` : ""}
     ${gear()}`;
 }
@@ -237,6 +238,7 @@ function pick(pid) {
 
 function closeDrawer() { selected = null; view = "ledger"; render(); }
 function showMessages() { view = view === "messages" ? "ledger" : "messages"; selected = null; render(); }
+function showAlmanac() { view = view === "almanac" ? "ledger" : "almanac"; selected = null; render(); }
 function changeScript() { sessionStorage.removeItem("tb_script_chosen"); render(); }
 
 // --- drag a token onto another seat (lobby and setup) ---
@@ -292,6 +294,7 @@ function installDrag() {
 function column() {
   if (view === "drawer" && selected) return drawer();
   if (view === "messages") return messages();
+  if (view === "almanac") return almanac();
   if (S.phase === "lobby" && !sessionStorage.getItem("tb_script_chosen")) return picker();
   return ({lobby, setup, night, day, over})[S.phase]() + tools() + logBlock();
 }
@@ -416,6 +419,14 @@ function messages() {
       <span class="who">${esc(m.name)}${m.unread ? `<span class="badge">${m.unread}</span>` : ""}</span><span class="last">${esc(m.last) || "<i>nothing yet</i>"}</span></button>`).join("");
   return `<div class="drawer-head"><button class="btn quiet small dim" onclick="showMessages()">← Back</button></div><h2>Messages</h2>
     <p class="lede">One thread per player. Opening a thread marks what they wrote as seen on their phone.</p>${rows}`;
+}
+
+function almanac() {
+  const label = {townsfolk: "Townsfolk", outsider: "Outsiders", minion: "Minions", demon: "Demons"};
+  const groups = Object.entries(label).map(([t, l]) => `<h3>${l}</h3><dl>${Object.entries(C).filter(([, c]) => c.type === t).map(([id, c]) =>
+    `<dt class="${tone(id)}-text">${glyph(id)}${esc(c.name)}</dt><dd>${esc(c.summary)}${c.hint ? `<span class="hint">${esc(c.hint)}</span>` : ""}</dd>`).join("")}</dl>`).join("");
+  return `<div class="drawer-head"><button class="btn quiet small dim" onclick="showAlmanac()">← Back</button></div><h2>Almanac</h2>
+    <p class="lede">Every character in ${esc(S.script.name)}, with your notes. A opens and closes this; Esc closes it.</p><div class="almanac">${groups}</div>`;
 }
 
 function lobby() {
@@ -640,7 +651,7 @@ const ui = {
   log(v) { logOpen = v; },
   deselect() { selected = null; view = "ledger"; },
 };
-Object.assign(window, {act, pick, closeDrawer, showMessages, changeScript, chooseScript, copyLink, toggleVote, val, voteDraft, dirty, sound, render, ui});
+Object.assign(window, {act, pick, closeDrawer, showMessages, showAlmanac, changeScript, chooseScript, copyLink, toggleVote, val, voteDraft, dirty, sound, render, ui});
 
 document.addEventListener("input", e => { if (e.target.id) dirty[e.target.id] = e.target.type === "checkbox" ? e.target.checked : e.target.value; });
 document.addEventListener("pointerdown", () => sound.unlock(), {once: true});
@@ -656,6 +667,7 @@ function spaceKey() {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && view !== "ledger") { closeDrawer(); return; }
   if (e.key === " " && spaceKey()) { e.preventDefault(); return; }
+  if (e.key.toLowerCase() === "a" && idleFocus() && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); showAlmanac(); return; }
   if (nightKey(e)) { e.preventDefault(); return; }
   if (e.key.toLowerCase() !== "z" || !(e.metaKey || e.ctrlKey) || e.shiftKey) return;
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || !S?.undo) return;
