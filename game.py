@@ -1026,8 +1026,11 @@ class Game:
             if not self._publicly_alive(self.get(pid)):
                 self.get(pid).ghost_vote = False
         n["voters"], n["votes"] = list(voters), len(voters)
-        self._announce(f"{len(voters)} vote(s) to execute {self.get(n['nominee']).name} "
-                       f"(needs {self.threshold()}).")
+        text = f"{len(voters)} vote(s) to execute {self.get(n['nominee']).name} (needs {self.threshold()})."
+        # the table only gets the count; the Storyteller's log keeps who voted (a dead voter marked ghost)
+        names = [p.name + ("" if self._publicly_alive(p) else " (ghost)") for p in map(self.get, voters)]
+        self.announcements.append(text)
+        self._log(f"{text} Voters: {self._names(names)}." if names else text)
 
     def day_ability(self, pid: str, options: dict) -> None:
         """A player's daytime ability, resolved by the script (the Slayer's shot, the Gossip's statement)."""
@@ -1161,7 +1164,9 @@ class Game:
 
     def set_ghost_vote(self, pid: str, value: bool) -> None:
         """Storyteller sets whether a dead player still has their vote."""
-        self.get(pid).ghost_vote = value
+        p = self.get(pid)
+        p.ghost_vote = value
+        self._log(f"Storyteller gives {p.name} their ghost vote back" if value else f"Storyteller takes {p.name}'s ghost vote")
 
     def declare_winner(self, team: str) -> None:
         """Storyteller ends the game."""

@@ -153,10 +153,14 @@ def test_ghost_vote_spent_and_refunded():
     g.start_day()
     g.kill(p(g, "Ema").pid)
     g.nominate(p(g, "Chen").pid, p(g, "Dev").pid)
-    g.record_votes(0, [p(g, "Ema").pid])
+    g.record_votes(0, [p(g, "Chen").pid, p(g, "Ema").pid])
     assert not p(g, "Ema").ghost_vote
+    assert g.log[-1].endswith("2 vote(s) to execute Dev (needs 4). Voters: Chen and Ema (ghost).")
+    assert g.announcements[-1] == "2 vote(s) to execute Dev (needs 4)."
     g.record_votes(0, [])
     assert p(g, "Ema").ghost_vote
+    g.set_ghost_vote(p(g, "Ema").pid, False)
+    assert g.log[-1].endswith("Storyteller takes Ema's ghost vote")
 
 
 def test_mayor_wins_at_three_without_execution():
